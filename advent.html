@@ -41,8 +41,6 @@
       color: var(--ink);
     }
 
-    #nav-root { display: flex; }
-
     .content {
       flex: 1;
       display: flex;
@@ -247,7 +245,7 @@
 
     @media (max-width: 520px) {
       .facade { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .sky { padding: 64px 16px 0; }
+      .sky { padding: 48px 16px 0; }
       .ground { padding: 48px 16px 60px; }
     }
 
@@ -510,7 +508,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 1001;          /* above the nav's mobile menu button */
+      z-index: 1001;          /* above the snow and sparkles */
       background: rgba(5, 4, 22, 0.72);
       backdrop-filter: blur(3px);
       display: flex;
@@ -872,8 +870,6 @@
   </style>
 </head>
 <body>
-
-  <div id="nav-root"></div>
 
   <main class="content">
     <section class="sky">
@@ -1467,6 +1463,5 @@
     requestAnimationFrame(tick);
   })();
   </script>
-  <script src="nav.js"></script>
 </body>
 </html>
