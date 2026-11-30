@@ -7,13 +7,19 @@
 //                Aim for ~600×600 JPGs. Leave "" for a placeholder.
 //   facts:       shown in the popup under "About". One entry (or a plain string) shows as a
 //                paragraph; two or more show as bullet points. " -- " becomes a dash.
+//                Italics: *like this*
+//                Links:  [link text](https://example.com)
+//                Quotes: put a backslash before double quotes, \"like this\"
 //   topTracks:   your favourite tracks, in order.
 //   appleMusic / spotify: full album URLs.
 //   date:        release date as "YYYY-MM-DD" (shown as e.g. "27 March 2026").
-//   snippet:     audio that plays when the popup opens. Best: an Apple Music 30-second
-//                preview URL. Get one with:  python3 advent/lookup_preview.py "Artist" "Track"
-//   previewTrackId: Apple track ID (the lookup script gives you this). If Apple ever
-//                changes the preview URL, the page uses this to fetch the new one.
+//   previews:    (albums) Apple Music 30-second previews of the top tracks. Each time the popup
+//                opens, one is picked at random; "track" is the name after "Now Playing:".
+//                If you change topTracks, update these too. Get each one with:
+//                python3 advent/lookup_preview.py "Artist" "Track"
+//   snippet:     (songs) the one preview that plays when the popup opens. Same script.
+//   previewTrackId: Apple track ID (the script gives you this). If Apple ever changes
+//                the preview URL, the page uses this to fetch the new one.
 //   snippetStart / snippetLength: optional, in seconds (defaults 0 and 30).
 //
 // NOTE: this file is public, so anyone who opens dev tools can read ahead.
@@ -35,7 +41,8 @@ window.ADVENT_CONFIG = {
   // Sound for today's door. Set to "" to turn it off.
   sound: "advent/glitter.mp3",
 
-  // Light snowfall over the whole page (automatically off for reduced-motion users).
+  // Snowfall over the whole page: light on 1 December, getting gradually heavier
+  // until the 24th (automatically off for reduced-motion users).
   snow: true,
 };
 
@@ -50,9 +57,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["Do It", "Hollywood Forever", "Music"],
     appleMusic: "https://music.apple.com/album/1878382378",
     spotify: "https://open.spotify.com/album/1qSS0T6Ffrb3rFVpizzOuk",
-    // Apple Music preview: Do It
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/00/b8/bc/00b8bcc7-12c8-88a9-ebb9-f7b68b9cc422/mzaf_12848016707767468373.plus.aac.p.m4a",
-    previewTrackId: 1878382609,
+    previews: [
+      { track: "Do It", previewTrackId: 1878382609,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/00/b8/bc/00b8bcc7-12c8-88a9-ebb9-f7b68b9cc422/mzaf_12848016707767468373.plus.aac.p.m4a" },
+      { track: "Hollywood Forever", previewTrackId: 1878382599,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9d/8b/f0/9d8bf021-ea3d-b6b8-f7ec-955dc9ab77ca/mzaf_6146160176934562697.plus.aac.p.m4a" },
+      { track: "Music", previewTrackId: 1878382596,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e7/2e/dd/e72edde1-bc7a-68f0-87b8-f72efdcc3ea1/mzaf_13230533576857617501.plus.aac.p.m4a" },
+    ],
   },
   2: { // 23rd
     title: "Torn",
@@ -63,22 +75,32 @@ window.ADVENT_ALBUMS = {
     topTracks: ["Snow White", "Platinum", "Excusez Moi"],
     appleMusic: "https://music.apple.com/album/1871594546",
     spotify: "https://open.spotify.com/album/7Cdd128AeI1AD6oqE8uVVp",
-    // Apple Music preview: Snow White
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d6/ec/58/d6ec587c-abf4-d4db-bc05-3f01d52e9d00/mzaf_14008732391704687209.plus.aac.p.m4a",
-    previewTrackId: 1871594845,
+    previews: [
+      { track: "Snow White", previewTrackId: 1871594845,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d6/ec/58/d6ec587c-abf4-d4db-bc05-3f01d52e9d00/mzaf_14008732391704687209.plus.aac.p.m4a" },
+      { track: "Platinum", previewTrackId: 1871594829,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/dd/5d/7f/dd5d7f65-7bfb-b2ee-981f-edb35ba949cb/mzaf_490904768788722151.plus.aac.p.m4a" },
+      { track: "Excusez Moi", previewTrackId: 1871594841,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d2/20/90/d22090e3-d6de-1560-c713-66736ec63b78/mzaf_7291225388698510125.plus.aac.p.m4a" },
+    ],
   },
   3: { // 22nd
     title: "Emotional Junglist",
     artist: "Nia Archives",
     date: "2026-07-17",
     cover: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/48/67/60/4867606c-1b5c-cd02-b6d3-cade77abd110/26UMGIM39397.rgb.jpg/600x600bb.jpg",
-    facts: [],
+    facts: ["I find that \"cohesive\" is one of those cop out terms for when you struggle to articulate excactly why and album is great. I'm going to use it here anyway. Throughout Emotional Junglist, Nia Archives keeps her foot on the pedal, unwilling to let the BPM drop, the thrum of a garage drum and bass beat ubiquetous and unrelenting. The result is never reptetive, instead it becomes the canvas on which Archives paints her expansive emotional story."],
     topTracks: ["Danger", "Vertical", "Boys in Blue"],
     appleMusic: "https://music.apple.com/album/1892436329",
     spotify: "https://open.spotify.com/album/513jv6L44NNDZQGSaPNg7S",
-    // Apple Music preview: Danger
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e1/a8/00/e1a8007e-87bc-5faf-f627-0b038a8d1489/mzaf_3516022140972931778.plus.aac.p.m4a",
-    previewTrackId: 1892436334,
+    previews: [
+      { track: "Danger", previewTrackId: 1892436334,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e1/a8/00/e1a8007e-87bc-5faf-f627-0b038a8d1489/mzaf_3516022140972931778.plus.aac.p.m4a" },
+      { track: "Vertical", previewTrackId: 1892436336,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ee/b7/94/eeb7945e-9e8b-84df-f764-3bd1fb8f5bc2/mzaf_13374960822458438253.plus.aac.p.m4a" },
+      { track: "Boys in Blue", previewTrackId: 1892436920,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/67/4b/ce/674bcec8-056e-6f2e-50b3-a5493267a9b6/mzaf_3923782250485879879.plus.aac.p.m4a" },
+    ],
   },
   4: { // 21st
     title: "the apple tree under the sea",
@@ -89,9 +111,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["sense (is)", "moses", "sever the blight"],
     appleMusic: "https://music.apple.com/album/1877161526",
     spotify: "https://open.spotify.com/album/3td33YbrUND8jvdarSmgmR",
-    // Apple Music preview: sense (is)
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bf/e0/fd/bfe0fdbb-4f29-8b92-e58a-3fc687554233/mzaf_194933460958423802.plus.aac.p.m4a",
-    previewTrackId: 1877161725,
+    previews: [
+      { track: "sense (is)", previewTrackId: 1877161725,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bf/e0/fd/bfe0fdbb-4f29-8b92-e58a-3fc687554233/mzaf_194933460958423802.plus.aac.p.m4a" },
+      { track: "moses", previewTrackId: 1877161719,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3e/94/1b/3e941be2-81f3-9d95-71b5-67a708e839e0/mzaf_11206560126200344616.plus.aac.p.m4a" },
+      { track: "sever the blight", previewTrackId: 1877161721,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c3/d0/2b/c3d02bb9-b20b-2221-9d07-3d92bafec5f5/mzaf_15067193019240474821.plus.aac.p.m4a" },
+    ],
   },
   5: { // 20th
     title: "Chuck Timely & The Hourglass",
@@ -102,9 +129,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["High Hopes 3000", "Song Is All You Get", "Joy"],
     appleMusic: "https://music.apple.com/album/6772366436",
     spotify: "https://open.spotify.com/album/7fZFja60WuvgF48NW1au0R",
-    // Apple Music preview: High Hopes 3000
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/be/dd/d6/beddd618-5e4c-d2cd-60fb-be3896d71ccc/mzaf_14677610857463058396.plus.aac.p.m4a",
-    previewTrackId: 6772366438,
+    previews: [
+      { track: "High Hopes 3000", previewTrackId: 6772366438,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/be/dd/d6/beddd618-5e4c-d2cd-60fb-be3896d71ccc/mzaf_14677610857463058396.plus.aac.p.m4a" },
+      { track: "Song Is All You Get", previewTrackId: 6772366440,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b5/56/76/b5567602-2e6b-9374-2076-5df594d27d6f/mzaf_8183603189758019009.plus.aac.p.m4a" },
+      { track: "Joy", previewTrackId: 6772366447,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9f/2c/3a/9f2c3a53-4bf3-56e6-4f2e-aedf43ef9686/mzaf_17202116324971543874.plus.aac.p.m4a" },
+    ],
   },
   6: { // 19th
     title: "star scum city",
@@ -115,35 +147,50 @@ window.ADVENT_ALBUMS = {
     topTracks: ["boyfriend", "paris (to get you out my head)", "girls"],
     appleMusic: "https://music.apple.com/album/1861363515",
     spotify: "https://open.spotify.com/album/0T5M2ccVJg6rJZaLAp5xmZ",
-    // Apple Music preview: boyfriend
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3c/b0/31/3cb0318a-66da-031a-687b-a4541785626d/mzaf_15971364980760773372.plus.aac.p.m4a",
-    previewTrackId: 1861363523,
+    previews: [
+      { track: "boyfriend", previewTrackId: 1861363523,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3c/b0/31/3cb0318a-66da-031a-687b-a4541785626d/mzaf_15971364980760773372.plus.aac.p.m4a" },
+      { track: "paris (to get you out my head)", previewTrackId: 1861364183,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c8/b2/b3/c8b2b300-b7f3-a510-cfeb-e52074079b62/mzaf_8538669990253933444.plus.aac.p.m4a" },
+      { track: "girls", previewTrackId: 1861364184,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f6/3b/1d/f63b1d8e-09e5-f8bf-8e58-a5361f2b5bf0/mzaf_11641049638262168718.plus.aac.p.m4a" },
+    ],
   },
   7: { // 18th
     title: "Music, Fashion, Film",
     artist: "Charli xcx",
     date: "2026-07-24",
     cover: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/34/bd/5c/34bd5c11-fc93-a067-f495-12293a4bb9c1/075679573865.jpg/600x600bb.jpg",
-    facts: [],
+    facts: ["If you had told me that Charli would end up at number 18 on my list, I would have been shocked. It's not that this album is a disappointment -- it definitely isn't -- but it is certainly a provocation! But despite the ragebait of it all Charli can't help but infuse her tracks with her pop songwriting sauce, which leaves gay guys (including me) unable to resist the inevitable gag of hearing, for example, \"Now I wanna feel it!\" after ten \"I don't wanna\"s."],
     topTracks: ["Camera", "Card Declined", "Yeah"],
     appleMusic: "https://music.apple.com/album/6774745611",
     spotify: "https://open.spotify.com/album/4bR7pd6TVS53l24qFV4wI8",
-    // Apple Music preview: Camera
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b5/88/85/b588857d-d7fc-7a33-7b2f-25c37eb5cf14/mzaf_5447731886926762909.plus.aac.p.m4a",
-    previewTrackId: 6774745620,
+    previews: [
+      { track: "Camera", previewTrackId: 6774745620,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b5/88/85/b588857d-d7fc-7a33-7b2f-25c37eb5cf14/mzaf_5447731886926762909.plus.aac.p.m4a" },
+      { track: "Card Declined", previewTrackId: 6774745619,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/81/41/18/81411876-2dd7-40ba-1f3d-6946de0bb8ac/mzaf_4095673617920132129.plus.aac.p.m4a" },
+      { track: "Yeah", previewTrackId: 6774745743,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/43/03/89/43038985-f642-76e4-2435-49897c5512e4/mzaf_3178643924771693175.plus.aac.p.m4a" },
+    ],
   },
   8: { // 17th
     title: "LEMONADE - The 2nd Album",
     artist: "aespa",
     date: "2026-05-29",
     cover: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/95/98/a0/9598a090-7948-5bf1-a6ac-7fde80d26874/888735955211_Cover.jpg/600x600bb.jpg",
-    facts: ["Typically, K-Pop 'albums' are about five songs long with one title track and some boring slow songs from a broke Swedish songwriter who would rather be writing for melodifestivalen of all things. So it's quite an achievement for aespa to manage an entry on this list, even if it's at number 17. Boasting at least five hits and only one abysmal unlistenable mess (Roll), listening through this album is just about worthwile."],
+    facts: ["Typically, K-Pop 'albums' are about five songs long with one title track and some boring slow songs from a sell-out Swedish songwriter who would rather be writing for melodifestivalen of all things. So it's quite an achievement for aespa to manage an entry on this list, even if it's at number 17. Boasting at least five hits and only one abysmal unlistenable mess (Roll), listening through this album is just about worthwile."],
     topTracks: ["Lemonade", "Camouflage", "Switchblade"],
     appleMusic: "https://music.apple.com/album/1893742002",
     spotify: "https://open.spotify.com/album/2233LC6uuoi67lGcO2OaBm",
-    // Apple Music preview: LEMONADE
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/29/50/39/295039aa-42fd-b70d-7bac-cf1076f26142/mzaf_4797464221093284603.plus.aac.p.m4a",
-    previewTrackId: 1893742010,
+    previews: [
+      { track: "Lemonade", previewTrackId: 1893742010,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/29/50/39/295039aa-42fd-b70d-7bac-cf1076f26142/mzaf_4797464221093284603.plus.aac.p.m4a" },
+      { track: "Camouflage", previewTrackId: 1893742267,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6d/06/c1/6d06c175-0cfb-5900-ed5a-f71bd9eb85b0/mzaf_245804276691170244.plus.aac.p.m4a" },
+      { track: "Switchblade", previewTrackId: 1893742281,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/37/b3/65/37b36512-6059-237a-dad8-ce4cbdd0ccc0/mzaf_5132955813073671502.plus.aac.p.m4a" },
+    ],
   },
   9: { // 16th
     title: "Sexistential",
@@ -154,9 +201,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["Talk To Me", "Dopamine", "Sexistential"],
     appleMusic: "https://music.apple.com/album/1852752613",
     spotify: "https://open.spotify.com/album/6RYCig4T2bEZu2gnM0OxRL",
-    // Apple Music preview: Talk To Me
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/93/58/af/9358af89-7daa-e1ad-38ac-f319b936be88/mzaf_2373477358232270197.plus.aac.p.m4a",
-    previewTrackId: 1852752952,
+    previews: [
+      { track: "Talk To Me", previewTrackId: 1852752952,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/93/58/af/9358af89-7daa-e1ad-38ac-f319b936be88/mzaf_2373477358232270197.plus.aac.p.m4a" },
+      { track: "Dopamine", previewTrackId: 1852752615,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/57/4e/7f/574e7f0d-840c-2576-92ae-afe5eb67b074/mzaf_3844060200599853604.plus.aac.p.m4a" },
+      { track: "Sexistential", previewTrackId: 1852752953,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b9/de/3e/b9de3ef1-2925-b5c5-f3c9-6fd75c2f8af2/mzaf_13188944095757629163.plus.aac.p.m4a" },
+    ],
   },
   10: { // 15th
     title: "She’s the Best",
@@ -167,9 +219,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["Canada Dry", "Cowboy", "Troye Meets World"],
     appleMusic: "https://music.apple.com/album/6820298773",
     spotify: "https://open.spotify.com/album/4HLo8X3jcJpPXQpHpkvJak",
-    // Apple Music preview: Canada Dry
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1c/4c/fd/1c4cfd36-3550-0cb6-eb66-fb56478af699/mzaf_10586071529218361979.plus.aac.p.m4a",
-    previewTrackId: 6820299043,
+    previews: [
+      { track: "Canada Dry", previewTrackId: 6820299043,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1c/4c/fd/1c4cfd36-3550-0cb6-eb66-fb56478af699/mzaf_10586071529218361979.plus.aac.p.m4a" },
+      { track: "Cowboy", previewTrackId: 6820299048,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/cd/10/38/cd1038ad-ed3f-ec15-c7e5-80cce4106be0/mzaf_14889459819596177146.plus.aac.p.m4a" },
+      { track: "Troye Meets World", previewTrackId: 6820299059,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d7/8f/24/d78f2412-5aa3-ddef-5ee4-9b2423b410cc/mzaf_8467153022315851646.plus.aac.p.m4a" },
+    ],
   },
   11: { // 14th
     title: "Wuthering Heights",
@@ -180,9 +237,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["Chains of Love", "Dying for You", "Altars"],
     appleMusic: "https://music.apple.com/album/1852566184",
     spotify: "https://open.spotify.com/album/4oniyB3TRFhjglVSqVgy9e",
-    // Apple Music preview: Chains of Love
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/aa/5a/e0/aa5ae0ce-e22c-c992-5cf8-ca42922729f5/mzaf_6085270821676776180.plus.aac.p.m4a",
-    previewTrackId: 1852566434,
+    previews: [
+      { track: "Chains of Love", previewTrackId: 1852566434,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/aa/5a/e0/aa5ae0ce-e22c-c992-5cf8-ca42922729f5/mzaf_6085270821676776180.plus.aac.p.m4a" },
+      { track: "Dying for You", previewTrackId: 1852566427,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5d/7a/27/5d7a27bb-adda-53f6-9889-c30c17eaf048/mzaf_11674611563044684379.plus.aac.p.m4a" },
+      { track: "Altars", previewTrackId: 1852566443,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f0/3f/9c/f03f9cfa-f859-62c6-0bdc-41ca9dd01d46/mzaf_9718496807980804212.plus.aac.p.m4a" },
+    ],
   },
   12: { // 13th
     title: "It's Not That Deep (Unless You Want It To Be)",
@@ -193,9 +255,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["Joshua Tree (ft Rose Gray)", "Confetti", "Low Rise Jeans"],
     appleMusic: "https://music.apple.com/album/1894043516",
     spotify: "https://open.spotify.com/album/5tfhBGn7x0cYn9VMYhSnph",
-    // Apple Music preview: Joshua Tree
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/53/5a/13/535a1313-a037-a799-9153-b4a482c326f2/mzaf_4261973049886836431.plus.aac.p.m4a",
-    previewTrackId: 1894043523,
+    previews: [
+      { track: "Joshua Tree (ft Rose Gray)", previewTrackId: 1894043523,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/53/5a/13/535a1313-a037-a799-9153-b4a482c326f2/mzaf_4261973049886836431.plus.aac.p.m4a" },
+      { track: "Confetti", previewTrackId: 1894043522,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2b/54/f2/2b54f20d-63cb-bc11-ea69-1e2a5cf939e5/mzaf_451242196795846005.plus.aac.p.m4a" },
+      { track: "Low Rise Jeans", previewTrackId: 1894043519,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5f/15/a8/5f15a86c-7002-e72a-9f23-8a517be4a3f5/mzaf_12520532657370883459.plus.aac.p.m4a" },
+    ],
   },
   13: { // 12th
     title: "SWALLOW!",
@@ -206,9 +273,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["Alyse", "Lucky[Hymn]", "Luvli"],
     appleMusic: "https://music.apple.com/album/6795185326",
     spotify: "https://open.spotify.com/album/3dQzmmWFcow0z84wGW6RpD",
-    // Apple Music preview: Alyse
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ff/ef/50/ffef5000-15ab-b565-dc80-1a6235d814a4/mzaf_13063042469119098127.plus.aac.p.m4a",
-    previewTrackId: 6795185341,
+    previews: [
+      { track: "Alyse", previewTrackId: 6795185341,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ff/ef/50/ffef5000-15ab-b565-dc80-1a6235d814a4/mzaf_13063042469119098127.plus.aac.p.m4a" },
+      { track: "Lucky[Hymn]", previewTrackId: 6795185355,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ee/92/8d/ee928d98-b415-279c-b071-453398434764/mzaf_403837307042325940.plus.aac.p.m4a" },
+      { track: "Luvli", previewTrackId: 6795185359,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/11/66/28/11662803-3abb-dfaa-fd6b-3f087051c4d6/mzaf_9631946980231384115.plus.aac.p.m4a" },
+    ],
   },
   14: { // 11th
     title: "Middle of Nowhere",
@@ -219,9 +291,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["Dry Spell", "I Believe In Ghosts", "Mexico Honey"],
     appleMusic: "https://music.apple.com/album/1883176984",
     spotify: "https://open.spotify.com/album/1quFS6EneVBW7PTbipPlNg",
-    // Apple Music preview: Dry Spell
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/48/ba/3f/48ba3f3a-c17e-f0ee-b2da-d57c6e311041/mzaf_3166207278943984447.plus.aac.p.m4a",
-    previewTrackId: 1883177258,
+    previews: [
+      { track: "Dry Spell", previewTrackId: 1883177258,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/48/ba/3f/48ba3f3a-c17e-f0ee-b2da-d57c6e311041/mzaf_3166207278943984447.plus.aac.p.m4a" },
+      { track: "I Believe In Ghosts", previewTrackId: 1883177261,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/64/9d/46/649d46f3-bbb6-8e1b-4982-b9301fedc7dd/mzaf_8424513044740028770.plus.aac.p.m4a" },
+      { track: "Mexico Honey", previewTrackId: 1883177272,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/86/f5/57/86f5570b-a87a-74bf-c49a-168016bc3da1/mzaf_9832609318940066968.plus.aac.p.m4a" },
+    ],
   },
   15: { // 10th
     title: "Detour",
@@ -232,9 +309,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["Jeep", "Need For Speed", "Brutalist"],
     appleMusic: "https://music.apple.com/album/6771896253",
     spotify: "https://open.spotify.com/album/1sWzJ2hL5b64u7n9a8owqc",
-    // Apple Music preview: Jeep
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/87/22/7e/87227e2b-ccff-d81a-647e-a19573c8fcca/mzaf_17917386040221785037.plus.aac.p.m4a",
-    previewTrackId: 6771896631,
+    previews: [
+      { track: "Jeep", previewTrackId: 6771896631,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/87/22/7e/87227e2b-ccff-d81a-647e-a19573c8fcca/mzaf_17917386040221785037.plus.aac.p.m4a" },
+      { track: "Need For Speed", previewTrackId: 6771896620,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/37/cc/dd/37ccdd77-f0ba-d444-95de-d2e44ee2afa8/mzaf_4551538517681419066.plus.aac.p.m4a" },
+      { track: "Brutalist", previewTrackId: 6771896374,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bc/0a/3e/bc0a3e38-e382-c8a9-0cec-0cbb78fe247c/mzaf_10855007437109513196.plus.aac.p.m4a" },
+    ],
   },
   16: { // 9th: placeholder until it is out (Apple lists the deluxe for 2026-12-04)
     title: "wor$t man in america",
@@ -255,9 +337,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["Melatonin", "Too Easy", "Nobody Wanna Dance Anymore"],
     appleMusic: "https://music.apple.com/album/6789739137",
     spotify: "https://open.spotify.com/album/06CjF89lLSSiVWXujVVtQs",
-    // Apple Music preview: Melatonin
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f2/93/6a/f2936a39-3f56-1b6d-e794-5c97dccf987c/mzaf_9328482400229579607.plus.aac.p.m4a",
-    previewTrackId: 6789739143,
+    previews: [
+      { track: "Melatonin", previewTrackId: 6789739143,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f2/93/6a/f2936a39-3f56-1b6d-e794-5c97dccf987c/mzaf_9328482400229579607.plus.aac.p.m4a" },
+      { track: "Too Easy", previewTrackId: 6789739141,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5d/95/df/5d95df1e-944c-5412-2b7c-5ac4f0f375d3/mzaf_13208873100969906580.plus.aac.p.m4a" },
+      { track: "Nobody Wanna Dance Anymore", previewTrackId: 6789739158,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2e/74/6d/2e746db8-b190-35bc-659c-aa558eda607c/mzaf_15424571653743183731.plus.aac.p.m4a" },
+    ],
   },
   18: { // 7th
     title: "ESTRUS",
@@ -268,9 +355,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["I'm your girl right?", "the bad one", "are we on a break"],
     appleMusic: "https://music.apple.com/album/6766440172",
     spotify: "https://open.spotify.com/album/6di14tEch7EQ0jMglRwcf6",
-    // Apple Music preview: I’m your girl right?
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f6/b5/17/f6b51727-4424-18c6-35ad-5fa427c38d24/mzaf_16503517221511426646.plus.aac.p.m4a",
-    previewTrackId: 6766440186,
+    previews: [
+      { track: "I'm your girl right?", previewTrackId: 6766440186,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f6/b5/17/f6b51727-4424-18c6-35ad-5fa427c38d24/mzaf_16503517221511426646.plus.aac.p.m4a" },
+      { track: "the bad one", previewTrackId: 6766440205,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/df/4e/0b/df4e0b29-68d0-b010-1056-956f8f99d8d4/mzaf_12836097758647002000.plus.aac.p.m4a" },
+      { track: "are we on a break", previewTrackId: 6766440210,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/26/cf/8d/26cf8d8d-3ad2-bb9a-5288-4bdcc1165f97/mzaf_16203082330007859180.plus.aac.p.m4a" },
+    ],
   },
   19: { // 6th
     title: "CONFESSIONS II",
@@ -281,22 +373,32 @@ window.ADVENT_ALBUMS = {
     topTracks: ["Danceteria", "Read My Lips", "School"],
     appleMusic: "https://music.apple.com/album/1892545087",
     spotify: "https://open.spotify.com/album/1CWY6mfnuLlF4BKRLFcUDQ",
-    // Apple Music preview: Danceteria
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/90/54/92/90549268-5fe0-5021-1769-15bea49dcf55/mzaf_7069658353488494129.plus.aac.p.m4a",
-    previewTrackId: 1892545229,
+    previews: [
+      { track: "Danceteria", previewTrackId: 1892545229,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/90/54/92/90549268-5fe0-5021-1769-15bea49dcf55/mzaf_7069658353488494129.plus.aac.p.m4a" },
+      { track: "Read My Lips", previewTrackId: 1892545232,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ae/a4/08/aea40854-42fb-3fa3-9330-5565adcef935/mzaf_4375067771536709932.plus.aac.p.m4a" },
+      { track: "School", previewTrackId: 1892545244,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0d/19/bd/0d19bd71-3c6b-c36d-3a47-b7b844109717/mzaf_6727897144512642861.plus.aac.p.m4a" },
+    ],
   },
   20: { // 5th
     title: "Ö",
     artist: "Fcukers",
     date: "2026-03-27",
     cover: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/87/b3/85/87b38597-7032-1783-bcd6-7e77af31df9a/5054429208382.png/600x600bb.jpg",
-    facts: [],
+    facts: ["One of the reasons that is often given for why gay people like pop music so much is that it is \"escapism,\" the idea being that pop music is an unrelatable fantasy. (Think: *Alien Superstar*.) I think this is broadly true -- but the final form of such escapism is not Beyoncé's fabulosity, but more like Fcukers total gibberish. Their name, their album title, their lyrics, *homie don't shake*, *bon bon*, it's all just... nonsense. But it's nonsense with a fuckass beat!"],
     topTracks: ["Play Me", "I Like It Like That", "L.U.C.K.Y."],
     appleMusic: "https://music.apple.com/album/1861895134",
     spotify: "https://open.spotify.com/album/4RrsgnUbZIFTw42Apa8lXO",
-    // Apple Music preview: Play Me
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5e/d5/83/5ed583bf-e677-b21c-802d-17bd1610f954/mzaf_7414872044799527333.plus.aac.p.m4a",
-    previewTrackId: 1861895282,
+    previews: [
+      { track: "Play Me", previewTrackId: 1861895282,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5e/d5/83/5ed583bf-e677-b21c-802d-17bd1610f954/mzaf_7414872044799527333.plus.aac.p.m4a" },
+      { track: "I Like It Like That", previewTrackId: 1861895298,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/03/7c/a1/037ca139-0d80-b379-4656-f4ff06cddc4b/mzaf_16421441360976837638.plus.aac.p.m4a" },
+      { track: "L.U.C.K.Y.", previewTrackId: 1861895147,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2b/e3/a7/2be3a7c4-7c6c-c9c8-12c4-2f7bb428c267/mzaf_13879032592062339097.plus.aac.p.m4a" },
+    ],
   },
   21: { // 4th
     title: "you seem pretty sad for a girl so in love",
@@ -307,9 +409,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["the cure", "stupid song", "expectations"],
     appleMusic: "https://music.apple.com/album/1889992111",
     spotify: "https://open.spotify.com/album/3WZZF72ihlKPZBS4zSsNHl",
-    // Apple Music preview: the cure
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a5/bc/1e/a5bc1e73-55d7-3835-4020-cb005f8a3b3d/mzaf_15167349291907334066.plus.aac.p.m4a",
-    previewTrackId: 1889992123,
+    previews: [
+      { track: "the cure", previewTrackId: 1889992123,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a5/bc/1e/a5bc1e73-55d7-3835-4020-cb005f8a3b3d/mzaf_15167349291907334066.plus.aac.p.m4a" },
+      { track: "stupid song", previewTrackId: 1889992115,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ab/d6/78/abd678a1-bf4e-7ee9-d0b2-ba8afee10914/mzaf_3280183609788906841.plus.aac.p.m4a" },
+      { track: "expectations", previewTrackId: 1889992129,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8b/df/c0/8bdfc0e9-1f7b-8437-0f6a-1523c87e8d4a/mzaf_5536706325659515473.plus.aac.p.m4a" },
+    ],
   },
   22: { // 3rd
     title: "Age of the Exhibitionist",
@@ -320,9 +427,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["Corsetry", "Anaheim Star", "Hot Wet Delirious"],
     appleMusic: "https://music.apple.com/album/6783569945",
     spotify: "https://open.spotify.com/album/3x8qThM7qP41LYoEhVerfm",
-    // Apple Music preview: Corsetry
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/79/a4/1c/79a41cb8-e28e-f552-bfa4-a8c1414699b3/mzaf_9045653132708671808.plus.aac.p.m4a",
-    previewTrackId: 6783570219,
+    previews: [
+      { track: "Corsetry", previewTrackId: 6783570219,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/79/a4/1c/79a41cb8-e28e-f552-bfa4-a8c1414699b3/mzaf_9045653132708671808.plus.aac.p.m4a" },
+      { track: "Anaheim Star", previewTrackId: 6783569946,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7b/78/29/7b782905-7bcf-c4fb-3a17-a14c0136b8e8/mzaf_13166802979123392078.plus.aac.p.m4a" },
+      { track: "Hot Wet Delirious", previewTrackId: 6783569947,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/71/95/c8/7195c82f-a555-7e6b-4cd0-e5fcaff64eab/mzaf_14392431822155492440.plus.aac.p.m4a" },
+    ],
   },
   23: { // 2nd
     title: "Day and Night",
@@ -333,9 +445,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["Amalfi Coast", "Versailles", "Near or Far"],
     appleMusic: "https://music.apple.com/album/6781767022",
     spotify: "https://open.spotify.com/album/1XWFzAYlF1ihMFPU4a9YQg",
-    // Apple Music preview: Amalfi Coast
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e2/93/b3/e293b395-608b-f2bd-59d0-2e040b692dc1/mzaf_63404404591525398.plus.aac.p.m4a",
-    previewTrackId: 6781767220,
+    previews: [
+      { track: "Amalfi Coast", previewTrackId: 6781767220,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e2/93/b3/e293b395-608b-f2bd-59d0-2e040b692dc1/mzaf_63404404591525398.plus.aac.p.m4a" },
+      { track: "Versailles", previewTrackId: 6781767027,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/02/fe/76/02fe763a-2791-2b4c-92ac-7fa17adba3d4/mzaf_9451187193855319812.plus.aac.p.m4a" },
+      { track: "Near or Far", previewTrackId: 6781767227,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/37/e8/22/37e82272-fcf4-8cd1-b605-06e5a19561fa/mzaf_4509544055467961540.plus.aac.p.m4a" },
+    ],
   },
   24: { // 1st
     title: "WOR$T GIRL IN AMERICA",
@@ -346,9 +463,14 @@ window.ADVENT_ALBUMS = {
     topTracks: ["DANCE...", "BRITTANY MURPHY.", "WHAT IS IT LIKE, TO BE LIKED?"],
     appleMusic: "https://music.apple.com/album/1867530577",
     spotify: "https://open.spotify.com/album/5siV9C6eK0NpAqER2FfCVA",
-    // Apple Music preview: BRITTANY MURPHY.
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/76/d7/81/76d7817b-248a-5f59-1e97-c888d97ff0ed/mzaf_5459621354696185719.plus.aac.p.m4a",
-    previewTrackId: 1867531306,
+    previews: [
+      { track: "DANCE...", previewTrackId: 1867531306,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/76/d7/81/76d7817b-248a-5f59-1e97-c888d97ff0ed/mzaf_5459621354696185719.plus.aac.p.m4a" },
+      { track: "BRITTANY MURPHY.", previewTrackId: 1867531545,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/16/ed/74/16ed745e-faf9-7da1-32f1-897511e71908/mzaf_5189940012654648110.plus.aac.p.m4a" },
+      { track: "WHAT IS IT LIKE, TO BE LIKED?", previewTrackId: 1867531330,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1e/7a/d2/1e7ad20c-fdca-ff13-ec90-9fc8850f48c6/mzaf_9658466686341846562.plus.aac.p.m4a" },
+    ],
   },
 };
 
@@ -364,7 +486,7 @@ window.ADVENT_SONGS = {
     album: "NEVER ENOUGH: VERSIONS",
     date: "2026-08-28",
     cover: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/51/39/7a/51397ad5-74d6-f7a7-3500-049082840907/075679560636.jpg/600x600bb.jpg",
-    facts: [],
+    facts: ["Rock band Turnstile are one of my favourite musical discoveries of this year. (Thank you SNL.) *Never Enough: Versions*, a remix album of a 2025 record, was an inch away from making it the Advent Calbumdar, on account of its sheer boldness -- it's a project which crystallises why (pop) music is such an exciting art form, and is stronger than ever. Anyways, we'll obviously be seeing more of her, but Slayyyter's performance on this track meshes so well with the band's sound -- they need an entire album together!"],
     appleMusic: "https://music.apple.com/album/6804021807?i=6804021815",
     spotify: "https://open.spotify.com/track/45vsoreF31oxkbKL9V7d3R",
     snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/79/61/bd/7961bd37-6f14-1f6d-9212-b234058e412d/mzaf_7011239157735780270.plus.aac.p.m4a",
@@ -383,16 +505,16 @@ window.ADVENT_SONGS = {
     previewTrackId: 1894802726,
   },
   3: { // 22nd
-    title: "POP GIRL (with Yves)",
-    artist: "Lexie Liu & Yves",
-    album: "POP GIRLS CLUB - Single",
-    date: "2026-07-22",
-    cover: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/16/46/8f/16468f78-0eb3-96f1-79e7-90c269b1400f/193017207385.png/600x600bb.jpg",
+    title: "Prettiest Girl in America",
+    artist: "Meg Stalter",
+    album: "Crave",
+    date: "2026-05-01",
+    cover: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/03/5d/b4/035db43b-f0ab-0994-1087-8ddbfe6eb2dd/991061039866.png/600x600bb.jpg",
     facts: [],
-    appleMusic: "https://music.apple.com/album/6769395744?i=6769395745",
-    spotify: "https://open.spotify.com/track/03ttvvZTWJnuVNFxd8Faap",
-    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/93/13/59/931359a4-913d-bda5-2ec2-52470370c26d/mzaf_6552477407704773163.plus.aac.p.m4a",
-    previewTrackId: 6769395745,
+    appleMusic: "https://music.apple.com/album/6809536418?i=6809536420",
+    spotify: "https://open.spotify.com/track/3TnKxRSaLQAUmCgAtPX9y3",
+    snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/16/22/98/16229827-5232-718a-99c4-3b4833b35741/mzaf_12385978243201513320.plus.aac.p.m4a",
+    previewTrackId: 6809536420,
   },
   4: { // 21st
     title: "COMING OF AGE",
@@ -400,7 +522,7 @@ window.ADVENT_SONGS = {
     album: "COMING OF AGE",
     date: "2026-04-03",
     cover: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b8/c5/cc/b8c5cce1-dcc2-6060-40cd-17973720a915/1963625033121_cover.png/600x600bb.jpg",
-    facts: [],
+    facts: ["This has only made it onto the list for that organ woodwindy lick at the start and end of the song. Why wasn't it integrated more throughout the track!"],
     appleMusic: "https://music.apple.com/album/6814681147?i=6814681149",
     spotify: "https://open.spotify.com/track/1or3fuxRgB5Q9BziUmrx5D",
     snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f4/3e/0f/f43e0f93-0724-92e4-e1bd-611dba675a62/mzaf_9057172855613564540.plus.aac.p.m4a",
@@ -412,7 +534,7 @@ window.ADVENT_SONGS = {
     album: "<LOVE&POP> pt.1",
     date: "2026-06-01",
     cover: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/43/19/80/431980a5-fa01-bcc9-6bad-5bfe79ceb915/8804775403248.jpg/600x600bb.jpg",
-    facts: [],
+    facts: ["tripleS are one of those things that could only emerge from the corporate hellscape of Korean society. From Wikipedia: \"They aim to be the world's first idol group, where the twenty-four members will rotate between the full group, sub-units, and solo activities, as chosen by fans. Fans are able to participate and communicate with the group, such as deciding the sub-units and the content, through NFT photo cards called \"Objekts\".\" Huh? Anyway, this track is one of the tracks featuring all twenty-four girls, and to me it sounds like if an anime intro and a Twice song had a baby."],
     appleMusic: "https://music.apple.com/album/6767454374?i=6767454528",
     spotify: "https://open.spotify.com/track/1ET5lou3teBMA3a5cYeYzN",
     snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ff/d4/c1/ffd4c190-0037-73d6-f244-8c48f85b3c44/mzaf_9993507057213158005.plus.aac.p.m4a",
@@ -424,7 +546,7 @@ window.ADVENT_SONGS = {
     album: "NAIL - EP",
     date: "2026-04-17",
     cover: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ae/3e/67/ae3e67c5-b1c2-beeb-31ff-34ca98ab18b2/5026854990576.jpg/600x600bb.jpg",
-    facts: [],
+    facts: ["Yves continues her former band Loona's task of trying to garner K-Pop some credibility in music nerd spaces. I think she does a pretty good job of that on this track."],
     appleMusic: "https://music.apple.com/album/1889820949?i=1889821149",
     spotify: "https://open.spotify.com/track/2VdbARHQxe2Oo0PRlXpg4I",
     snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a5/bf/d6/a5bfd6fe-67db-06b0-3ab8-827d58b360ad/mzaf_9372784139622641783.plus.aac.p.m4a",
@@ -436,7 +558,7 @@ window.ADVENT_SONGS = {
     album: "MAMIHLAPINATAPAI - EP",
     date: "2026-04-30",
     cover: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/db/56/04/db5604ab-c7f4-b982-8c76-98ee766ac294/823375069195_Cover.jpg/600x600bb.jpg",
-    facts: [],
+    facts: ["Alright, so I clearly had a pretty big K-Pop phase this year. Despite being under the Vought International of K-Pop, HYBE, I think ILLIT (pronounced Eye-Lit) have probably had the best output overall, with some consistently excellent B-sides (like this song), and title tracks I love to hate (see \"It's Me\")."],
     appleMusic: "https://music.apple.com/album/1887194024?i=1887194028",
     spotify: "https://open.spotify.com/track/16VomaSiUmaRdubMxh4FyY",
     snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7c/e0/c3/7ce0c32b-9b04-4d10-d2c0-24f0d438dd0f/mzaf_8756790659783378011.plus.aac.p.m4a",
@@ -460,7 +582,7 @@ window.ADVENT_SONGS = {
     album: "ICONIC BY MISTAKE - Single",
     date: "2026-06-12",
     cover: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/13/96/6c/13966c06-a125-9a6b-d6cc-9ef4294bce41/823375193104_Cover.jpg/600x600bb.jpg",
-    facts: [],
+    facts: ["This song is very interesting. For one, it's an inherent contradiction -- nothing in K-Pop, the titular iconicness or lack thereof, is a mistake. Indeed, this song itself sounds like it was designed in a boardroom, and features three carefully manicured HYBE groups (or should I say products) essential video calling in one music video. (Incidentally, each of which is missing a member, thanks to various \"hiatuses\" and injuries.) I guess it make me the fool, then, to admit that I kind of love this track, not as a *baddieslop* clapback to the haters, but as a mask-off glimpse into the failings of the K-Pop product. You could say... they were *Iconic By Mistake*."],
     appleMusic: "https://music.apple.com/album/6776078251?i=6776078256",
     spotify: "https://open.spotify.com/track/6fl4Gu0lJm5hc8FM5JzCZD",
     snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/07/47/9e/07479e8e-d0fd-be7d-e88d-da56ecfadcf4/mzaf_17067671692651735856.plus.aac.p.m4a",
@@ -484,7 +606,7 @@ window.ADVENT_SONGS = {
     album: "All The King's Men",
     date: "2026-10-21",
     cover: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/26/8f/60/268f6064-3770-14e1-428a-9bb67329a9f6/823375530411_Cover.jpg/600x600bb.jpg",
-    facts: [""],
+    facts: ["I had a tough time choosing between this track and \"Overthinker\" for the list (having tried to limit myself to one song per artist). They're both excellent, and leave my eagerly anticipating the album. I think this song reflects more of CHVRCHES dark sound, that they mastered on *Screen Violence*, while \"Overthinker\" is more of that classic euphoric dance music. Which one I prefer depends on my mood of the day, but I am tempted to say that I find \"Roses\" a little bit more interesting."],
     appleMusic: "https://music.apple.com/album/6822790479?i=6822790484",
     spotify: "https://open.spotify.com/track/3cV0ssCRS5OUR6iRUHf56C",
     snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/cf/69/59/cf695926-64a9-b0a3-1304-893c8ff7980c/mzaf_15609043938633626576.plus.aac.p.m4a",
@@ -556,7 +678,7 @@ window.ADVENT_SONGS = {
     album: "Superbloom",
     date: "2026-04-17",
     cover: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/50/ab/34/50ab34f5-11bc-5e78-9c43-80aca9e301b4/25UM2IM06906.rgb.jpg/600x600bb.jpg",
-    facts: [],
+    facts: ["Grimes recently [tweeted](https://x.com/Grimezsz/status/2126581708954947758) a beautiful -- and scientific -- insight into why it is great to be a fag hag. Anyway, I think even she must cower in the insurmountable fag hag achievement it is to make -- as a woman -- such a fantastic song about, evidently, the thrill of cruising in a gay sauna. It's baffling how she can capture that feeling so well. \"Ride\" could easily have also been here too!"],
     appleMusic: "https://music.apple.com/album/1869414259?i=1869414357",
     spotify: "https://open.spotify.com/track/4tydTipPThewhJGmlxdcC5",
     snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a0/44/58/a04458ce-5b6e-89e7-1c59-f42f72625a05/mzaf_2946485290487355765.plus.aac.p.m4a",
@@ -592,7 +714,7 @@ window.ADVENT_SONGS = {
     album: "THE CORE - 核",
     date: "2026-01-23",
     cover: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d2/40/bc/d240bc00-1056-57c1-3ec8-cd57f957bcaf/4571694810689.jpg/600x600bb.jpg",
-    facts: [],
+    facts: ["This Japanese group's name is apparently an initialism for \"Xtraordinary Genes\". Leave it to the Japanese to bring eugenics into pop music. Their producer, SIMON, was arrested for possessing cocaine in February of this year, a month after the release of this album. Let's just say, after listening to this track, that fact is not surprising (complimentary)."],
     appleMusic: "https://music.apple.com/album/1861009513?i=1861009520",
     spotify: "https://open.spotify.com/track/748Uvc654IhPLrmiBGlPhd",
     snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a0/c7/cf/a0c7cf96-d634-0824-9e61-32e2d5b17855/mzaf_146799643823244507.plus.aac.p.m4a",

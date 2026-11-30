@@ -71,6 +71,10 @@ def main():
     print(f'// {t["trackName"]} — from {a["collectionName"]}')
     print(f'    date: "{a["releaseDate"][:10]}",')
     print(f'    appleMusic: "https://music.apple.com/album/{a["collectionId"]}",')
+    print("// For an album, add this line inside its previews: [ ... ]")
+    print(f'      {{ track: {json.dumps(t["trackName"], ensure_ascii=False)}, previewTrackId: {t["trackId"]},')
+    print(f'        snippet: "{t["previewUrl"]}" }},')
+    print("// For a Songbumdar song, use these two lines instead")
     print(f'    snippet: "{t["previewUrl"]}",')
     print(f'    previewTrackId: {t["trackId"]},')
     if len(matches) > 1:

@@ -10,25 +10,26 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --ink: #1a1a1a;
-      --muted: #777;
-      --sky-top: #0b1330;     /* twilight sky, top → horizon */
-      --sky-mid: #1c2a5a;
-      --sky-low: #3f4b86;
-      --horizon: #7d6c9f;
-      --sky-text: #f6efe2;
-      --sky-muted: #aab4d8;
-      --snow: #f5f8fc;
-      --snow-shade: #dde5f0;
-      --wall: #b8463a;        /* house facade */
-      --wall-dark: #8f3229;
-      --roof: #3b2a26;
-      --trim: #f3e9d8;        /* snow / window trim */
-      --door: #2f5d4a;        /* closed door */
-      --door-dark: #1f4033;
-      --door-back: #e8dcc6;   /* inside face of an open door */
-      --inside: #1c1512;      /* behind the door */
-      --gold: #e2b44c;
+      --ink: #140b12;
+      --muted: #6d5a64;
+      --sky-top: #030719;     /* twilight sky, top → horizon */
+      --sky-mid: #0d1a56;
+      --sky-low: #41288a;
+      --horizon: #d0567a;
+      --sky-text: #fff1cf;
+      --snow: #fffcf7;
+      --snow-shade: #d9dcf2;
+      --wall: #c4201a;        /* house facade */
+      --wall-dark: #7a0f10;
+      --brick: #a32a1c;       /* chimney */
+      --smoke: rgba(255, 236, 220, 0.8);
+      --roof: #1e0d0b;
+      --trim: #fff0d2;        /* snow / window trim */
+      --door: #04603c;        /* closed door */
+      --door-dark: #02321f;
+      --door-back: #f7d596;   /* inside face of an open door */
+      --inside: #100604;      /* behind the door */
+      --gold: #ffb320;
       --open-ms: 3600ms;      /* length of today's door animation */
     }
 
@@ -72,7 +73,7 @@
     }
     @keyframes twinkle { from { opacity: 0.15; } to { opacity: 0.9; } }
 
-    header { position: relative; text-align: center; margin-bottom: 32px; }
+    header { position: relative; z-index: 1; text-align: center; margin-bottom: 44px; }
 
     h1 {
       font-family: 'Libre Baskerville', serif;
@@ -80,14 +81,7 @@
       font-weight: 700;
       letter-spacing: -0.5px;
       line-height: 1.1;
-      margin-bottom: 10px;
       color: var(--sky-text);
-    }
-
-    .subtitle {
-      font-size: 0.9rem;
-      color: var(--sky-muted);
-      font-weight: 300;
     }
 
     /* ── Ground ────────────────────────────────────────────── */
@@ -120,6 +114,7 @@
 
     .roof {
       position: relative;
+      isolation: isolate;         /* keeps the chimney behind the roof but in front of the sky */
       height: clamp(90px, 22vw, 160px);
       margin: 0 -4%;
     }
@@ -137,15 +132,63 @@
       background: var(--trim);
       clip-path: polygon(50% 0, 100% 100%, 96% 100%, 50% 9%, 4% 100%, 0 100%);
     }
-    .chimney {
+    .chimney {                    /* tucked behind the roof slope */
       position: absolute;
-      right: 22%;
-      bottom: 40%;
-      width: 7%;
-      height: 45%;
-      background: var(--wall-dark);
-      border-top: 8px solid var(--trim);
+      left: 71%;
+      bottom: 36%;
+      width: 9%;
+      height: 60%;
       z-index: -1;
+    }
+    .chimney-stack {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,0) 55%, rgba(20,0,0,0.35)),
+        repeating-linear-gradient(0deg, rgba(255,205,160,0.35) 0 1.5px, transparent 1.5px 10px),
+        var(--brick);
+    }
+    .chimney-stack::before {      /* brick cap */
+      content: "";
+      position: absolute;
+      left: -10%; right: -10%; top: 0;
+      height: 14px;
+      background: var(--wall-dark);
+    }
+    .chimney-stack::after {       /* snow on the cap */
+      content: "";
+      position: absolute;
+      left: -14%; right: -14%; top: -7px;
+      height: 11px;
+      border-radius: 8px 8px 4px 4px;
+      background: var(--trim);
+    }
+    .smoke {
+      position: absolute;
+      left: 50%;
+      bottom: 100%;
+      width: 0; height: 0;
+      pointer-events: none;
+    }
+    .smoke i {
+      position: absolute;
+      left: 0; bottom: -10px;
+      width: clamp(16px, 4vw, 28px);
+      aspect-ratio: 1;
+      margin-left: calc(clamp(16px, 4vw, 28px) / -2);
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--smoke) 0 20%, transparent 70%);
+      opacity: 0;
+      animation: smoke 7s linear infinite;
+      animation-delay: calc(var(--i) * -1s);
+    }
+    .smoke i:nth-child(even) { --drift: 0.75; }
+    @keyframes smoke {
+      0%   { opacity: 0;    transform: translate(0, 0) scale(0.6); }
+      12%  { opacity: 0.85; }
+      35%  { transform: translate(calc(var(--drift, 1) * 10px), -42px) scale(1.3); }
+      65%  { opacity: 0.45; transform: translate(calc(var(--drift, 1) * 34px), -82px) scale(2.1); }
+      100% { opacity: 0;    transform: translate(calc(var(--drift, 1) * 72px), -125px) scale(3.1); }
     }
     .roof-window {
       all: unset;
@@ -161,23 +204,23 @@
       border-radius: 50%;
       background: var(--gold);
       border: 4px solid var(--trim);
-      box-shadow: 0 0 24px rgba(226, 180, 76, 0.6);
+      box-shadow: 0 0 24px rgba(255,179,32, 0.6);
       z-index: 1;
     }
     /* The secret: a subtle invitation, nothing more */
-    .roof-window:hover { transform: translateX(-50%) scale(1.08); box-shadow: 0 0 36px rgba(226, 180, 76, 0.95); }
+    .roof-window:hover { transform: translateX(-50%) scale(1.08); box-shadow: 0 0 36px rgba(255,179,32, 0.95); }
     .roof-window:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
     /* Every 30–60s on the Calbumdar the window wiggles, glows and sends out a ring, hinting at a secret */
     .roof-window.hint { animation: secret-hint 1.8s ease-in-out; }
     @keyframes secret-hint {
-      0%   { transform: translateX(-50%) scale(1)    rotate(0);     box-shadow: 0 0 24px rgba(226,180,76,0.6); }
-      12%  { transform: translateX(-50%) scale(1.14) rotate(-8deg); box-shadow: 0 0 46px rgba(255,214,120,1); background: #ffd76a; }
+      0%   { transform: translateX(-50%) scale(1)    rotate(0);     box-shadow: 0 0 24px rgba(255,179,32,0.6); }
+      12%  { transform: translateX(-50%) scale(1.14) rotate(-8deg); box-shadow: 0 0 46px rgba(255,214,120,1); background: #ffd04a; }
       24%  { transform: translateX(-50%) scale(1.08) rotate(7deg); }
       36%  { transform: translateX(-50%) scale(1.12) rotate(-5deg); }
       48%  { transform: translateX(-50%) scale(1.04) rotate(3deg);  box-shadow: 0 0 40px rgba(255,214,120,0.9); }
       62%  { transform: translateX(-50%) scale(1)    rotate(0); }
-      100% { transform: translateX(-50%) scale(1)    rotate(0);     box-shadow: 0 0 24px rgba(226,180,76,0.6); }
+      100% { transform: translateX(-50%) scale(1)    rotate(0);     box-shadow: 0 0 24px rgba(255,179,32,0.6); }
     }
     .roof-window.hint::after {
       content: "";
@@ -308,13 +351,13 @@
       pointer-events: none;
     }
 
-    .slot.today .inside { box-shadow: inset 0 0 0 3px var(--gold), 0 0 18px rgba(226,180,76,0.7); }
+    .slot.today .inside { box-shadow: inset 0 0 0 3px var(--gold), 0 0 18px rgba(255,179,32,0.7); }
 
     /* Tap-to-open mode: today's door pulses until clicked */
     .slot.ready .door-front { animation: ready-pulse 1.6s ease-in-out infinite; }
     @keyframes ready-pulse {
-      0%, 100% { box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 0 6px var(--door-dark), 0 0 0 0 rgba(226,180,76,0.0); }
-      50%      { box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 0 6px var(--door-dark), 0 0 22px 4px rgba(226,180,76,0.75); }
+      0%, 100% { box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 0 6px var(--door-dark), 0 0 0 0 rgba(255,179,32,0.0); }
+      50%      { box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 0 6px var(--door-dark), 0 0 22px 4px rgba(255,179,32,0.75); }
     }
 
     /* Today's door: nudge, nudge, then a slow swing open */
@@ -337,7 +380,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle, rgba(255,230,150,0.95), rgba(226,180,76,0) 70%);
+      background: radial-gradient(circle, rgba(255,230,150,0.95), rgba(255,179,32,0) 70%);
       opacity: 0;
       pointer-events: none;
     }
@@ -383,6 +426,7 @@
       .slot.opening .door { animation: none; transform: rotateY(-110deg); }
       .slot.opening .inside::after, .slot.rattle .door, .slot.ready .door-front, .star { animation: none; }
       .sparkle { display: none; }
+      .smoke i { animation: none; opacity: calc(0.6 - var(--i) * 0.08); transform: translate(calc(var(--i) * 7px), calc(var(--i) * -14px)) scale(calc(0.8 + var(--i) * 0.2)); }
     }
 
     /* ── Ranking list ──────────────────────────────────────── */
@@ -392,6 +436,7 @@
       position: relative;
       z-index: 4;
     }
+    .ranking-head { margin-bottom: 22px; }
     .ranking h2 {
       font-family: 'Libre Baskerville', serif;
       font-size: 1.4rem;
@@ -402,14 +447,17 @@
       text-align: center;
       font-size: 0.85rem;
       color: var(--muted);
-      font-weight: 300;
-      margin-bottom: 24px;
+      font-weight: 400;
+      line-height: 1.5;
+      max-width: 34em;
+      margin: 0 auto;
     }
+    .ranking-sub[hidden] { display: none; }
     .rank-tbd {
       text-align: center;
       font-size: 0.8rem;
-      color: #8a94a8;
-      border: 1px dashed #c9d3e2;
+      color: #5c5a7c;
+      border: 1px dashed #b3b3d6;
       border-radius: 6px;
       padding: 12px;
       margin-bottom: 10px;
@@ -424,12 +472,12 @@
       gap: 14px;
       padding: 10px 14px 10px 10px;
       background: #fff;
-      border: 1px solid #e3e9f1;
+      border: 1px solid #dedcec;
       border-radius: 6px;
       cursor: pointer;
       transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
-    .rank-row:hover { box-shadow: 0 2px 12px rgba(20,40,80,0.08); border-color: #c9d3e2; }
+    .rank-row:hover { box-shadow: 0 2px 12px rgba(20,40,80,0.08); border-color: #b3b3d6; }
     .rank-row:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     .rank-num {
       font-family: 'Libre Baskerville', serif;
@@ -446,14 +494,14 @@
     .rank-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
     .rank-meta strong { font-weight: 500; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .rank-meta span { font-size: 0.8rem; color: var(--muted); font-weight: 300; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .rank-date { font-size: 0.8rem; color: #999; flex-shrink: 0; }
+    .rank-date { font-size: 0.8rem; color: var(--muted); flex-shrink: 0; }
 
     .rank-row.fresh { animation: fresh-in 0.9s cubic-bezier(.3,.7,.4,1) both, fresh-glow 2.4s ease-out 0.4s; }
     @keyframes fresh-in { from { opacity: 0; transform: translateY(-12px) scale(0.97); } }
     @keyframes fresh-glow {
-      0%   { box-shadow: 0 0 0 0 rgba(226,180,76,0); border-color: #e3e9f1; }
-      25%  { box-shadow: 0 0 0 4px rgba(226,180,76,0.45); border-color: var(--gold); }
-      100% { box-shadow: 0 0 0 0 rgba(226,180,76,0); border-color: #e3e9f1; }
+      0%   { box-shadow: 0 0 0 0 rgba(255,179,32,0); border-color: #dedcec; }
+      25%  { box-shadow: 0 0 0 4px rgba(255,179,32,0.45); border-color: var(--gold); }
+      100% { box-shadow: 0 0 0 0 rgba(255,179,32,0); border-color: #dedcec; }
     }
     @media (prefers-reduced-motion: reduce) { .rank-row.fresh { animation: none; } }
 
@@ -463,7 +511,7 @@
       position: fixed;
       inset: 0;
       z-index: 1001;          /* above the nav's mobile menu button */
-      background: rgba(8, 12, 30, 0.6);
+      background: rgba(5, 4, 22, 0.72);
       backdrop-filter: blur(3px);
       display: flex;
       align-items: center;
@@ -556,7 +604,7 @@
       margin: -6px 0 14px;
       min-height: 1.2em;
     }
-    .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+    .eq { flex-shrink: 0; display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
     .eq i { width: 3px; background: currentColor; border-radius: 1px; height: 30%; animation: eq 0.9s ease-in-out infinite; animation-play-state: paused; }
     .eq i:nth-child(2) { animation-delay: -0.3s; }
     .eq i:nth-child(3) { animation-delay: -0.6s; }
@@ -566,7 +614,7 @@
 
     .pop-day { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
     .pop-title { font-family: 'Libre Baskerville', serif; font-weight: 700; font-size: 1.7rem; line-height: 1.2; margin: 6px 0 4px; }
-    .pop-artist { font-size: 1.15rem; font-weight: 500; color: #333; }
+    .pop-artist { font-size: 1.15rem; font-weight: 500; color: var(--ink); }
     .pop-date { font-size: 0.95rem; font-weight: 500; color: var(--muted); margin-top: 4px; }
 
     .pop-section { margin-top: 22px; }
@@ -575,6 +623,9 @@
       text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
     }
     .pop-section ul, .pop-section ol { padding-left: 22px; font-size: 1.05rem; line-height: 1.6; font-weight: 500; }
+
+    .pop-section a { color: inherit; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+    .pop-section a:hover { text-decoration-thickness: 2px; }
 
     .pop-links { display: flex; gap: 10px; margin-top: 26px; }
     .pop-links a {
@@ -614,45 +665,44 @@
       font-family: 'Libre Baskerville', serif;
       font-weight: 700;
       font-size: clamp(1.6rem, 6vw, 3rem);
-      color: #f6efe2;
+      color: #fff1cf;
       text-align: center;
       padding: 0 24px;
       opacity: 0;
       transform: scale(0.94);
       transition: opacity 0.5s ease, transform 1s ease;
     }
-    .fade-text.candy { font-family: 'Fredoka', sans-serif; color: #fff; text-shadow: 0 3px 0 #e0457b; }
+    .fade-text.candy { font-family: 'Fredoka', sans-serif; color: #fff; text-shadow: 0 3px 0 #cf145a; }
     .fade.show-text .fade-text { opacity: 1; transform: none; }
 
     /* ── Songbumdar: gingerbread house in candy cane land ──── */
     .candy-deco { display: none; }
 
     body.songbumdar {
-      --sky-top: #b9a6f5;
-      --sky-mid: #e2b4ef;
-      --sky-low: #ffc6dc;
-      --horizon: #ffe0cc;
+      --sky-top: #6a35e0;
+      --sky-mid: #c548dc;
+      --sky-low: #ff6aa8;
+      --horizon: #ffae66;
       --sky-text: #ffffff;
-      --sky-muted: #5b2b48;
-      --snow: #fff6fa;
-      --snow-shade: #ffd0e2;
-      --wall: #c27a3e;          /* gingerbread */
-      --wall-dark: #8e5426;
-      --roof: #5a2d14;          /* chocolate */
-      --trim: #fffdf8;          /* icing */
-      --door-back: #fff3e6;
-      --inside: #4a2410;
-      --gold: #ff5c8a;
-      --candy-red: #e8384f;
+      --snow: #fff3ec;
+      --snow-shade: #ffa6c8;
+      --wall: #b65a18;          /* gingerbread */
+      --wall-dark: #6b300c;
+      --smoke: rgba(255, 225, 242, 0.95);   /* candyfloss */
+      --roof: #371304;          /* chocolate */
+      --trim: #fff9ec;          /* icing */
+      --door-back: #ffe6c4;
+      --inside: #2c0f03;
+      --gold: #ff2d6f;
+      --candy-red: #dc0f2f;
     }
     body.songbumdar .stars { display: none; }
     body.songbumdar h1 {
       font-family: 'Fredoka', sans-serif;
       font-size: clamp(2rem, 6vw, 3rem);
       letter-spacing: 0;
-      text-shadow: 0 3px 0 #e0457b, 0 8px 18px rgba(90, 45, 20, 0.2);
+      text-shadow: 0 3px 0 #cf145a, 0 8px 18px rgba(55,19,4, 0.2);
     }
-    body.songbumdar .subtitle { font-weight: 500; max-width: 34em; margin: 0 auto; }
 
     /* Candy canes and lollipops planted beside the house */
     body.songbumdar .candy-deco {
@@ -663,7 +713,7 @@
       pointer-events: none;
       z-index: 2;
     }
-    .candy-deco svg { position: absolute; bottom: -12px; filter: drop-shadow(0 4px 6px rgba(90,45,20,0.18)); }
+    .candy-deco svg { position: absolute; bottom: -12px; filter: drop-shadow(0 4px 6px rgba(55,19,4,0.18)); }
     .cane { width: 44px; height: 130px; }
     .lolly { width: 60px; height: 150px; }
     .cane-l  { left: calc(50% - 400px); }
@@ -678,16 +728,15 @@
     body.songbumdar .roof::after {
       clip-path: polygon(50% 0, 100% 100%, 93% 100%, 50% 13%, 7% 100%, 0 100%);
     }
-    body.songbumdar .chimney {
+    body.songbumdar .chimney-stack {
       background: repeating-linear-gradient(-45deg, var(--candy-red) 0 8px, #fff 8px 16px);
-      border-top-width: 10px;
     }
 
     /* Peppermint window: the way back */
     body.songbumdar .roof-window {
       background: #fff;
       border-color: #fff;
-      box-shadow: 0 0 0 3px var(--candy-red), 0 0 24px rgba(255, 92, 138, 0.55);
+      box-shadow: 0 0 0 3px var(--candy-red), 0 0 24px rgba(255,45,111, 0.55);
       overflow: hidden;
     }
     body.songbumdar .roof-window::before {
@@ -705,14 +754,14 @@
       border-radius: 50%;
       background: #fff;
     }
-    body.songbumdar .roof-window:hover { box-shadow: 0 0 0 3px var(--candy-red), 0 0 36px rgba(255, 92, 138, 0.9); }
+    body.songbumdar .roof-window:hover { box-shadow: 0 0 0 3px var(--candy-red), 0 0 36px rgba(255,45,111, 0.9); }
 
     /* Gingerbread wall with icing drips along the top and gumdrops along the bottom */
     body.songbumdar .facade {
       position: relative;
       padding-top: clamp(22px, 4vw, 36px);
       background:
-        radial-gradient(rgba(90, 45, 20, 0.10) 1px, transparent 1.6px) 0 0 / 14px 14px,
+        radial-gradient(rgba(55,19,4, 0.10) 1px, transparent 1.6px) 0 0 / 14px 14px,
         var(--wall);
     }
     body.songbumdar .facade::before {
@@ -730,54 +779,57 @@
       left: 0; right: 0; bottom: 4px;
       height: 14px;
       background:
-        radial-gradient(circle at 50% 100%, #ff6b8b 8px, transparent 8.5px) 0 100% / 72px 14px repeat-x,
-        radial-gradient(circle at 50% 100%, #7ed6b5 8px, transparent 8.5px) 24px 100% / 72px 14px repeat-x,
-        radial-gradient(circle at 50% 100%, #ffd166 8px, transparent 8.5px) 48px 100% / 72px 14px repeat-x;
+        radial-gradient(circle at 50% 100%, #ff3d6e 8px, transparent 8.5px) 0 100% / 72px 14px repeat-x,
+        radial-gradient(circle at 50% 100%, #22c48f 8px, transparent 8.5px) 24px 100% / 72px 14px repeat-x,
+        radial-gradient(circle at 50% 100%, #ffb81f 8px, transparent 8.5px) 48px 100% / 72px 14px repeat-x;
     }
 
     /* Candy doors: striped, cycling through four sweet colours */
-    body.songbumdar .slot:nth-child(4n+1) { --door: #f7a1c4; }
-    body.songbumdar .slot:nth-child(4n+2) { --door: #8fdcc2; }
-    body.songbumdar .slot:nth-child(4n+3) { --door: #ffd86e; }
-    body.songbumdar .slot:nth-child(4n+4) { --door: #b8a2f2; }
+    body.songbumdar .slot:nth-child(4n+1) { --door: #ff6bae; }
+    body.songbumdar .slot:nth-child(4n+2) { --door: #2fcf9c; }
+    body.songbumdar .slot:nth-child(4n+3) { --door: #ffc021; }
+    body.songbumdar .slot:nth-child(4n+4) { --door: #8d5cf6; }
     body.songbumdar .door-front {
       background: repeating-linear-gradient(45deg, var(--door) 0 9px, color-mix(in srgb, var(--door), #fff 30%) 9px 18px);
       box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 6px rgba(255, 255, 255, 0.45);
       font-family: 'Fredoka', sans-serif;
       font-weight: 700;
-      color: #5a2d14;
+      color: #371304;
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
     }
     body.songbumdar .door-front::after { background: var(--candy-red); width: 8%; }
     body.songbumdar .slot.ready .door-front { animation-name: ready-pulse-candy; }
     @keyframes ready-pulse-candy {
-      0%, 100% { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 6px rgba(255,255,255,0.45), 0 0 0 0 rgba(255,92,138,0); }
-      50%      { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 6px rgba(255,255,255,0.45), 0 0 22px 5px rgba(255,92,138,0.75); }
+      0%, 100% { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 6px rgba(255,255,255,0.45), 0 0 0 0 rgba(255,45,111,0); }
+      50%      { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 6px rgba(255,255,255,0.45), 0 0 22px 5px rgba(255,45,111,0.75); }
     }
-    body.songbumdar .slot.today .inside { box-shadow: inset 0 0 0 3px var(--gold), 0 0 18px rgba(255, 92, 138, 0.7); }
+    body.songbumdar .slot.today .inside { box-shadow: inset 0 0 0 3px var(--gold), 0 0 18px rgba(255,45,111, 0.7); }
 
     /* Sprinkle-dusted frosting ground */
     body.songbumdar .ground {
       background-color: var(--snow);
       background-image:
-        radial-gradient(#ff8fb1 1.3px, transparent 1.8px),
-        radial-gradient(#8fdcc2 1.3px, transparent 1.8px),
-        radial-gradient(#ffd86e 1.3px, transparent 1.8px),
-        radial-gradient(#b8a2f2 1.3px, transparent 1.8px);
+        radial-gradient(#ff4f8b 1.3px, transparent 1.8px),
+        radial-gradient(#2fcf9c 1.3px, transparent 1.8px),
+        radial-gradient(#ffc021 1.3px, transparent 1.8px),
+        radial-gradient(#8d5cf6 1.3px, transparent 1.8px);
       background-size: 46px 46px, 58px 58px, 70px 70px, 82px 82px;
       background-position: 0 0, 20px 30px, 40px 10px, 12px 50px;
     }
-    body.songbumdar .ranking h2 { font-family: 'Fredoka', sans-serif; font-size: 1.6rem; color: #5a2d14; }
-    body.songbumdar .rank-num { font-family: 'Fredoka', sans-serif; color: #e0457b; }
-    body.songbumdar .rank-row { border-color: #ffd6e5; }
-    body.songbumdar .rank-tbd { border-color: #f7b6cf; color: #b0607e; background: rgba(255,255,255,0.6); }
+    /* Keeps sprinkles from showing behind the text */
+    body.songbumdar .ranking-head { background: var(--snow); box-shadow: 0 0 10px 10px var(--snow); }
+    body.songbumdar .ranking-sub { color: var(--ink); }
+    body.songbumdar .ranking h2 { font-family: 'Fredoka', sans-serif; font-size: 1.6rem; color: #371304; }
+    body.songbumdar .rank-num { font-family: 'Fredoka', sans-serif; color: #cf145a; }
+    body.songbumdar .rank-row { border-color: #ffb0cd; }
+    body.songbumdar .rank-tbd { border-color: #f27aa8; color: #962454; background: rgba(255,255,255,0.6); }
     body.songbumdar .pop-title { font-family: 'Fredoka', sans-serif; font-weight: 700; }
-    body.songbumdar .pop-status, body.songbumdar .pop-day { color: #e0457b; }
+    body.songbumdar .pop-status, body.songbumdar .pop-day { color: #cf145a; }
     body.songbumdar .album-placeholder {
-      color: #5a2d14;
+      color: #371304;
       background: linear-gradient(135deg, hsl(var(--hue) 75% 82%), hsl(calc(var(--hue) + 40) 70% 70%));
     }
-    .pop-prose { font-size: 1.05rem; line-height: 1.65; font-weight: 400; color: #2a2a2a; }
+    .pop-prose { font-size: 1.05rem; line-height: 1.65; font-weight: 400; color: var(--ink); }
     .pop-from { font-size: 0.95rem; font-weight: 500; color: #555; margin-top: 4px; font-style: italic; }
 
     /* ── Snowfall overlay ──────────────────────────────────── */
@@ -827,19 +879,21 @@
     <section class="sky">
       <div class="stars" id="stars"></div>
       <div class="candy-deco" aria-hidden="true">
-        <svg class="cane cane-l" viewBox="0 0 44 130"><path d="M12 130 V32 a16 16 0 0 1 32 0 v8" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M12 130 V32 a16 16 0 0 1 32 0 v8" fill="none" stroke="#e8384f" stroke-width="10" stroke-dasharray="7 9" stroke-linecap="butt"/></svg>
-        <svg class="lolly lolly-l" viewBox="0 0 60 150"><rect x="27" y="50" width="6" height="100" rx="3" fill="#fff"/><circle cx="30" cy="30" r="27" fill="#8fdcc2"/><path d="M30 30 a3 3 0 0 1 6 0 a6 6 0 0 1 -12 0 a9 9 0 0 1 18 0 a12 12 0 0 1 -24 0 a15 15 0 0 1 30 0 a18 18 0 0 1 -36 0 a21 21 0 0 1 42 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
-        <svg class="cane cane-r" viewBox="0 0 44 130"><path d="M32 130 V32 a16 16 0 0 0 -32 0 v8" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" transform="translate(6 0)"/><path d="M32 130 V32 a16 16 0 0 0 -32 0 v8" fill="none" stroke="#e8384f" stroke-width="10" stroke-dasharray="7 9" transform="translate(6 0)"/></svg>
-        <svg class="lolly lolly-r" viewBox="0 0 60 150"><rect x="27" y="50" width="6" height="100" rx="3" fill="#fff"/><circle cx="30" cy="30" r="27" fill="#f7a1c4"/><path d="M30 30 a3 3 0 0 1 6 0 a6 6 0 0 1 -12 0 a9 9 0 0 1 18 0 a12 12 0 0 1 -24 0 a15 15 0 0 1 30 0 a18 18 0 0 1 -36 0 a21 21 0 0 1 42 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+        <svg class="cane cane-l" viewBox="0 0 44 130"><path d="M12 130 V32 a16 16 0 0 1 32 0 v8" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M12 130 V32 a16 16 0 0 1 32 0 v8" fill="none" stroke="#dc0f2f" stroke-width="10" stroke-dasharray="7 9" stroke-linecap="butt"/></svg>
+        <svg class="lolly lolly-l" viewBox="0 0 60 150"><rect x="27" y="50" width="6" height="100" rx="3" fill="#fff"/><circle cx="30" cy="30" r="27" fill="#2fcf9c"/><path d="M30 30 a3 3 0 0 1 6 0 a6 6 0 0 1 -12 0 a9 9 0 0 1 18 0 a12 12 0 0 1 -24 0 a15 15 0 0 1 30 0 a18 18 0 0 1 -36 0 a21 21 0 0 1 42 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+        <svg class="cane cane-r" viewBox="0 0 44 130"><path d="M32 130 V32 a16 16 0 0 0 -32 0 v8" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" transform="translate(6 0)"/><path d="M32 130 V32 a16 16 0 0 0 -32 0 v8" fill="none" stroke="#dc0f2f" stroke-width="10" stroke-dasharray="7 9" transform="translate(6 0)"/></svg>
+        <svg class="lolly lolly-r" viewBox="0 0 60 150"><rect x="27" y="50" width="6" height="100" rx="3" fill="#fff"/><circle cx="30" cy="30" r="27" fill="#ff6bae"/><path d="M30 30 a3 3 0 0 1 6 0 a6 6 0 0 1 -12 0 a9 9 0 0 1 18 0 a12 12 0 0 1 -24 0 a15 15 0 0 1 30 0 a18 18 0 0 1 -36 0 a21 21 0 0 1 42 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
       </div>
       <header>
         <h1 id="page-title">Advent Calbumdar</h1>
-        <p class="subtitle" id="subtitle"></p>
       </header>
 
       <div class="house">
         <div class="roof">
-          <div class="chimney"></div>
+          <div class="chimney" aria-hidden="true">
+            <div class="smoke"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i></div>
+            <div class="chimney-stack"></div>
+          </div>
           <button class="roof-window" id="secret" aria-label="A mysterious little window"></button>
         </div>
         <div class="facade" id="facade"></div>
@@ -852,9 +906,11 @@
         <path d="M0 22 C 140 10, 240 12, 350 19 S 540 28, 660 21 S 870 8, 1000 19 L1000 34 L0 34 Z" fill="var(--snow)"/>
       </svg>
 
-      <section class="ranking" id="ranking" hidden>
-        <h2 id="ranking-title">The list so far</h2>
-        <p class="ranking-sub" id="ranking-sub"></p>
+      <section class="ranking" id="ranking">
+        <div class="ranking-head">
+          <h2 id="ranking-title">The list so far</h2>
+          <p class="ranking-sub" id="ranking-sub" hidden></p>
+        </div>
         <div class="rank-tbd" id="rank-tbd"></div>
         <ol class="rank-list" id="rank-list"></ol>
       </section>
@@ -876,8 +932,9 @@
     // Two calendars share this page: the Calbumdar, and the secret Songbumdar
     // (click the round window at the top of the house).
     const MODES = {
-      albums: { items: window.ADVENT_ALBUMS || {}, name: "Advent Calbumdar",  noun: "albums" },
-      songs:  { items: window.ADVENT_SONGS  || {}, name: "Advent Songbumdar", noun: "songs"  },
+      albums: { items: window.ADVENT_ALBUMS || {}, name: "Advent Calbumdar",  note: "" },
+      songs:  { items: window.ADVENT_SONGS  || {}, name: "Advent Songbumdar",
+                note: "You found the secret Songbumdar! These are my 24 favourite tracks which didn't or couldn't make it to Calbumdar." },
     };
     let mode = location.hash === "#songbumdar" ? "songs" : "albums";
     let albums = MODES[mode].items;   // whichever list is showing (albums or songs)
@@ -908,24 +965,6 @@
     const unlockedUpTo = isDecember ? Math.min(dayOfMonth, 24) : 0;
     const todayDoor = isDecember && dayOfMonth <= 24 ? dayOfMonth : null;
 
-    // ── Subtitle ──────────────────────────────────────────────
-    const subtitle = document.getElementById("subtitle");
-    function setSubtitle() {
-      if (mode === "songs") {
-        subtitle.textContent = "You found the secret Songbumdar! These are my 24 favourite tracks which didn't or couldn't make it to Calbumdar.";
-      } else if (!isDecember) {
-        const nextDec1 = new Date(now.getFullYear(), 11, 1);
-        const daysLeft = Math.ceil((nextDec1 - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-        subtitle.textContent = `24 albums, one a day. The first door opens in ${daysLeft} day${daysLeft === 1 ? "" : "s"}.`;
-      } else if (todayDoor) {
-        subtitle.textContent = config.tapToOpen
-          ? `Day ${todayDoor}. Tap door ${todayDoor} to open it.`
-          : `Day ${todayDoor}. Click an album for the details.`;
-      } else {
-        subtitle.textContent = "All 24 doors are open. Merry Christmas!";
-      }
-    }
-
     if (previewing) {
       document.getElementById("preview-banner").innerHTML =
         `<div class="preview-banner">Previewing as ${now.toDateString()} · <a href="advent.html">back to today</a></div>`;
@@ -934,6 +973,18 @@
     // ── Helpers ───────────────────────────────────────────────
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    // Blurb text: escaped, then *text* becomes italic and [link text](https://...) a link.
+    // URLs are set aside while italics are done, so a * inside one is left alone.
+    // They may contain one level of brackets, as Wikipedia's often do.
+    function blurb(s) {
+      const urls = [];
+      return esc(s)
+        .replace(/\[([^\]]+)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g,
+          (m, text, url) => `<a href="\u0000${urls.push(url) - 1}\u0000" target="_blank" rel="noopener">${text}</a>`)
+        .replace(/\*(?!\s)([^*]+?)(?<!\s)\*/g, "<em>$1</em>")
+        .replace(/\u0000(\d+)\u0000/g, (m, i) => urls[i]);
+    }
 
     function ordinal(n) {
       const s = ["th", "st", "nd", "rd"], v = n % 100;
@@ -1005,25 +1056,16 @@
     }
 
     // ── Ranking list ──────────────────────────────────────────
-    const ranking = document.getElementById("ranking");
+    const rankingTitle = document.getElementById("ranking-title");
+    const rankingSub = document.getElementById("ranking-sub");
     const rankList = document.getElementById("rank-list");
     const rankTbd = document.getElementById("rank-tbd");
-    const year = now.getFullYear();
 
     function renderRanking(revealedUpTo, freshDay) {
-      if (!isDecember) {
-        ranking.hidden = false;
-        document.getElementById("ranking-sub").textContent =
-          `My top 24 ${MODES[mode].noun} of ${year}, revealed one door at a time from 1 December.`;
-        rankTbd.textContent = "1st – 24th · still behind doors";
-        rankList.innerHTML = "";
-        return;
-      }
-      ranking.hidden = false;
-      document.getElementById("ranking-sub").textContent =
-        `My top 24 ${MODES[mode].noun} of ${year}, counting down one door at a time.`;
-
       const hidden = 24 - revealedUpTo;
+      rankingTitle.textContent = hidden === 0 ? "The List" : "The list so far";
+      rankingSub.textContent = MODES[mode].note;
+      rankingSub.hidden = !MODES[mode].note;
       rankTbd.hidden = hidden === 0;
       rankTbd.textContent = hidden === 1 ? "1st · still behind a door"
                                          : `1st – ${ordinal(hidden)} · still behind doors`;
@@ -1061,8 +1103,8 @@
       const cx = r.left + scrollX + r.width / 2;
       const cy = r.top + scrollY + r.height / 2;
       const colors = mode === "songs"
-        ? ["#ff8fb1", "#8fdcc2", "#ffd86e", "#b8a2f2", "#ffffff", "#e8384f"]
-        : ["#ffe9a8", "#e2b44c", "#ffffff", "#ffd86b", "#fff4cf"];
+        ? ["#ff4f8b", "#2fcf9c", "#ffc021", "#8d5cf6", "#ffffff", "#dc0f2f"]
+        : ["#ffdf80", "#ffb320", "#ffffff", "#ffc53d", "#fff0b8"];
       for (let i = 0; i < count; i++) {
         const sp = document.createElement("span");
         sp.className = "sparkle " + (Math.random() < 0.55 ? "star" : "dot");
@@ -1159,14 +1201,14 @@
     const SNIPPET_SECONDS = 30;
     const player = new Audio();
     player.preload = "none";
-    let fadeTimer = null, snippetEnd = 0, lastFocus = null, currentAlbum = null, refreshed = false;
+    let fadeTimer = null, snippetEnd = 0, lastFocus = null, currentClip = null, refreshed = false;
 
     function setPlayingUI(on) {
       popover.querySelector(".pop-cover")?.classList.toggle("playing", on);
       const status = popover.querySelector(".pop-status");
       if (!status) return;
       status.classList.toggle("playing", on);
-      status.querySelector(".pop-status-text").textContent = on ? "Now playing" : "Paused · tap the record";
+      status.querySelector(".pop-status-text").textContent = on ? `Now Playing: ${currentClip.name}` : "Paused · tap the record";
     }
 
     function fadeTo(target, ms, then) {
@@ -1179,11 +1221,23 @@
       }, 30);
     }
 
-    function playSnippet(album) {
-      const start = Number(album.snippetStart) || 0;
-      snippetEnd = start + (Number(album.snippetLength) || SNIPPET_SECONDS);
-      currentAlbum = album; refreshed = false;
-      player.src = album.snippet;
+    // Albums: one of the top-track previews, at random. Songs: their single preview.
+    function pickClip(a) {
+      const previews = (a.previews || []).filter((p) => p.snippet);
+      if (previews.length) {
+        const p = previews[Math.floor(Math.random() * previews.length)];
+        return { ...p, name: p.track };
+      }
+      return a.snippet ? { ...a, name: a.topTracks?.[0] || a.title } : null;
+    }
+
+    function playSnippet(clip) {
+      clearInterval(fadeTimer);
+      delete player.dataset.ending;
+      const start = Number(clip.snippetStart) || 0;
+      snippetEnd = start + (Number(clip.snippetLength) || SNIPPET_SECONDS);
+      currentClip = clip; refreshed = false;
+      player.src = clip.snippet;
       player.currentTime = start;
       player.volume = 0;
       player.play().then(() => { setPlayingUI(true); fadeTo(0.8, 800); })
@@ -1207,16 +1261,15 @@
     // Apple occasionally changes preview URLs. If the stored one fails, look up the
     // current one by track ID (Apple's lookup API allows this from any website).
     player.addEventListener("error", async () => {
-      const album = currentAlbum;
-      if (!album || refreshed || !album.previewTrackId) return;
+      const clip = currentClip;
+      if (!clip || refreshed || !clip.previewTrackId) return;
       refreshed = true;
       try {
-        const res = await fetch(`https://itunes.apple.com/lookup?id=${encodeURIComponent(album.previewTrackId)}`);
+        const res = await fetch(`https://itunes.apple.com/lookup?id=${encodeURIComponent(clip.previewTrackId)}`);
         const url = (await res.json()).results?.[0]?.previewUrl;
-        if (!url || album !== currentAlbum || !modal.classList.contains("visible")) return;
-        album.snippet = url;
+        if (!url || clip !== currentClip || !modal.classList.contains("visible")) return;
         player.src = url;
-        player.currentTime = Number(album.snippetStart) || 0;
+        player.currentTime = Number(clip.snippetStart) || 0;
         await player.play();
         setPlayingUI(true); fadeTo(0.8, 800);
       } catch (e) { setPlayingUI(false); }
@@ -1228,7 +1281,8 @@
       // A plain string works too. " -- " is shown as a proper dash.
       const facts = [].concat(a.facts || []).filter(Boolean).map(f => String(f).replace(/ -- /g, " — "));
       const tracks = (a.topTracks || []).filter(Boolean);
-      const hasSnippet = !!a.snippet;
+      const clip = pickClip(a);
+      const hasSnippet = !!clip;
       const coverTag = hasSnippet ? "button" : "div";
 
       popover.innerHTML = `
@@ -1244,9 +1298,9 @@
           ${a.album ? `<div class="pop-from">from ${esc(a.album)}</div>` : ""}
           ${a.date ? `<div class="pop-date">Released ${esc(formatDate(a.date))}</div>` : ""}
         </div>
-        ${facts.length === 1 ? `<div class="pop-section"><h3>About</h3><p class="pop-prose">${esc(facts[0])}</p></div>`
-          : facts.length ? `<div class="pop-section"><h3>About</h3><ul>${facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul></div>` : ""}
-        ${tracks.length ? `<div class="pop-section"><h3>My top tracks</h3><ol>${tracks.map(t => `<li>${esc(t)}</li>`).join("")}</ol></div>` : ""}
+        ${facts.length === 1 ? `<div class="pop-section"><p class="pop-prose">${blurb(facts[0])}</p></div>`
+          : facts.length ? `<div class="pop-section"><ul>${facts.map(f => `<li>${blurb(f)}</li>`).join("")}</ul></div>` : ""}
+        ${tracks.length ? `<div class="pop-section"><h3>Top tracks</h3><ol>${tracks.map(t => `<li>${esc(t)}</li>`).join("")}</ol></div>` : ""}
         ${(a.appleMusic || a.spotify) ? `<div class="pop-links">
           ${a.appleMusic ? `<a class="apple" href="${esc(a.appleMusic)}" target="_blank" rel="noopener">Apple Music</a>` : ""}
           ${a.spotify ? `<a class="spotify" href="${esc(a.spotify)}" target="_blank" rel="noopener">Spotify</a>` : ""}
@@ -1261,10 +1315,10 @@
 
       if (hasSnippet) {
         // Opening the popup is a click, so the browser lets this play.
-        playSnippet(a);
+        playSnippet(clip);
         popover.querySelector(".pop-cover").addEventListener("click", () => {
           if (player.paused) {
-            if (player.currentTime >= snippetEnd - 0.5) player.currentTime = Number(a.snippetStart) || 0;
+            if (player.currentTime >= snippetEnd - 0.5) player.currentTime = Number(clip.snippetStart) || 0;
             player.volume = 0;
             player.play().then(() => { setPlayingUI(true); fadeTo(0.8, 400); }).catch(() => {});
           } else {
@@ -1300,7 +1354,6 @@
       document.title = MODES[mode].name;
       secret.setAttribute("aria-label", mode === "songs" ? "Back to the Advent Calbumdar" : "A mysterious little window");
       secret.title = mode === "songs" ? "Back to the Calbumdar" : "";
-      setSubtitle();
       buildDoors();
       // Today's item joins the list once its door has opened.
       renderRanking(todayDoor ? unlockedUpTo - 1 : unlockedUpTo);
@@ -1350,7 +1403,11 @@
 
     render();
 
-    // ── Light snowfall over the whole screen ──────────────────
+    // ── Snowfall over the whole screen ────────────────────────
+    // Light on 1 December, then a little heavier each day until the 24th:
+    // 5x as many flakes by then, up to 60% bigger and 50% faster.
+    // It stays at its heaviest until the 31st, and is light outside December.
+    const snowiness = isDecember ? (Math.min(dayOfMonth, 24) - 1) / 23 : 0;   // 0 → 1
     const canvas = document.getElementById("snow");
     if (!config.snow || reduceMotion) { canvas.remove(); return; }
     const ctx = canvas.getContext("2d");
@@ -1361,7 +1418,7 @@
       w = innerWidth; h = innerHeight;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const target = Math.round(Math.min(110, (w * h) / 14000));
+      const target = Math.round(Math.min(110, (w * h) / 14000) * (1 + 4 * snowiness));
       while (flakes.length < target) flakes.push(makeFlake(true));
       flakes.length = target;
     }
@@ -1369,12 +1426,12 @@
       return {
         x: Math.random() * w,
         y: anywhere ? Math.random() * h : -5,
-        r: 0.8 + Math.random() * 1.8,
-        vy: 0.25 + Math.random() * 0.6,
+        r: (0.8 + Math.random() * 1.8) * (1 + 0.6 * snowiness * Math.random()),
+        vy: (0.25 + Math.random() * 0.6) * (1 + 0.5 * snowiness),
         sway: 0.3 + Math.random() * 0.6,
         phase: Math.random() * Math.PI * 2,
         a: 0.35 + Math.random() * 0.5,
-        c: ["#ff8fb1", "#8fdcc2", "#ffd86e", "#b8a2f2", "#ffffff"][(Math.random() * 5) | 0],
+        c: ["#ff4f8b", "#2fcf9c", "#ffc021", "#8d5cf6", "#ffffff"][(Math.random() * 5) | 0],
         rot: Math.random() * Math.PI,
       };
     }
