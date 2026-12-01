@@ -54,7 +54,7 @@ window.ADVENT_ALBUMS = {
     date: "2026-03-20",
     cover: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/34/e9/68/34e9680c-152b-9fc6-07e7-8f253e76d8f2/810090098852_Cover.jpg/600x600bb.jpg",
     facts: ["underscores wrote, produced, and mixed the nine tracks of this album all by herself -- and they each have a strong hook and sound distinct, with no dips in quality. Not many artists can say that! But despite this, I had trouble connecting to it as much as I think I should have. Why? One idea: I read an interview where underscores talks about trying to avoid overproduction -- and the result is a production style which sounds quite tinny and clipped. Perhaps unfairly, I can't help but compare it to the rich reverb on *Harvest Sky*, or the airy synths all over *I Love My Computer*, and U's sound is just less of my vibe."],
-    topTracks: ["Do It", "Hollywood Forever", "Music"],
+    topTracks: ["Do It", "Hollywood Forever", "Tell Me (U Want It)"],
     appleMusic: "https://music.apple.com/album/1878382378",
     spotify: "https://open.spotify.com/album/1qSS0T6Ffrb3rFVpizzOuk",
     previews: [
@@ -62,8 +62,8 @@ window.ADVENT_ALBUMS = {
         snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/00/b8/bc/00b8bcc7-12c8-88a9-ebb9-f7b68b9cc422/mzaf_12848016707767468373.plus.aac.p.m4a" },
       { track: "Hollywood Forever", previewTrackId: 1878382599,
         snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9d/8b/f0/9d8bf021-ea3d-b6b8-f7ec-955dc9ab77ca/mzaf_6146160176934562697.plus.aac.p.m4a" },
-      { track: "Music", previewTrackId: 1878382596,
-        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e7/2e/dd/e72edde1-bc7a-68f0-87b8-f72efdcc3ea1/mzaf_13230533576857617501.plus.aac.p.m4a" },
+      { track: "Tell Me (U Want It)", previewTrackId: 1878382383,
+        snippet: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b0/fa/4d/b0fa4d9d-00b7-7e05-899a-b27015741583/mzaf_11393165343178922921.plus.aac.p.m4a" },
     ],
   },
   2: { // 23rd
